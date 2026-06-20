@@ -7,14 +7,21 @@
 #   docker compose run --rm dbt dbt build --vars '{date_from: 2026-05-01, date_to: 2026-05-07}'
 #
 # attribution_service/target/ is mounted back out so compiled SQL + run artifacts land on the host.
+#
+# Конфиг берётся из .env (см. .env.template): `cp .env.template .env`.
+# Значения ниже имеют дефолты через ${VAR:-...}, поэтому compose работает и без .env.
 services:
   dbt:
     build: .
-    image: attribution-dbt
+    image: ${IMAGE_NAME:-attribution-dbt}:${IMAGE_TAG:-latest}
     environment:
+      # profiles.yml + таргет dbt (по умолчанию запечены в образ, переопределяются здесь).
+      DBT_PROFILES_DIR: ${DBT_PROFILES_DIR:-/usr/app/attribution_service}
+      DBT_TARGET: ${DBT_TARGET:-dev}
       # Persist the DuckDB file on a named volume so seeds/models survive across
       # separate `docker compose run` invocations (e.g. build, then show/test).
-      DBT_DUCKDB_PATH: /usr/app/state/attribution.duckdb
+      DBT_DUCKDB_PATH: ${DBT_DUCKDB_PATH:-/usr/app/state/attribution.duckdb}
+      DBT_THREADS: ${DBT_THREADS:-4}
     volumes:
       - ./attribution_service/target:/usr/app/attribution_service/target
       - dbt_state:/usr/app/state

@@ -12,3 +12,7 @@ README.md
 Dockerfile
 .dockerignore
 docker-compose.yml
+
+# env пробрасывается в рантайме через compose, в образ его не запекаем
+.env
+.env.template

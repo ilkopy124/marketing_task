@@ -1,6 +1,16 @@
 .DEFAULT_GOAL := help
 DBT := docker compose run --rm dbt dbt
 
+# ─── окружение ────────────────────────────────────────────────────────────────
+
+.PHONY: env
+env: ## Создать .env из шаблона (если ещё нет)
+	@if [ -f .env ]; then \
+	  echo ".env уже существует — не трогаю"; \
+	else \
+	  cp .env.template .env && echo "создан .env из .env.template"; \
+	fi
+
 # ─── сборка образа ────────────────────────────────────────────────────────────
 
 .PHONY: build

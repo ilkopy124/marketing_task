@@ -3,11 +3,13 @@
 # In production this same project targets BigQuery over the `fct_touchpoints`
 # gold table — swap the adapter here, the models are written portably.
 attribution:
-  target: dev
+  # Все три env-переменные имеют дефолты => локальный `dbt build` без .env
+  # ведёт себя как раньше (dev / attribution.duckdb / 4 потока).
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
   outputs:
     dev:
       type: duckdb
       # Local runs use the relative default; the container overrides this to a
       # mounted volume (DBT_DUCKDB_PATH) so state survives across `docker run`s.
       path: "{{ env_var('DBT_DUCKDB_PATH', 'attribution.duckdb') }}"
-      threads: 4
+      threads: "{{ env_var('DBT_THREADS', '4') | int }}"

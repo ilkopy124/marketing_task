@@ -3,3 +3,6 @@ dbt_packages/
 logs/
 attribution.duckdb
 attribution.duckdb.wal
+
+# локальный конфиг окружения — коммитится только шаблон .env.template
+.env

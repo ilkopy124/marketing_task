@@ -12,6 +12,8 @@
 attribution/
 ├── Dockerfile                        # контейнер с dbt-duckdb
 ├── docker-compose.yml                # обёртка с персистентным volume
+├── .env.template                     # шаблон конфига окружения (коммитится)
+├── .env                              # локальный конфиг (в git не коммитится)
 ├── Makefile                          # удобные команды (make help)
 ├── requirements.txt                  # dbt-core + dbt-duckdb
 └── attribution_service/              # dbt-проект
@@ -52,10 +54,37 @@ campaign_spend  ──▶  stg_campaign_spend   │        └──▶  int_att
 ## Быстрый старт
 
 ```bash
+make env      # создать .env из .env.template (один раз)
 make build    # собрать образ
 make run      # seed + модели + тесты
 make show     # посмотреть итоговую таблицу
 ```
+
+Шаг `make env` необязателен: у всех переменных в `docker-compose.yml` есть
+дефолты, поэтому compose работает и без `.env`. Файл нужен, когда хочешь
+переопределить конфиг.
+
+## Окружение (`.env`)
+
+Инфраструктурный конфиг вынесен в `.env` (эталон — `.env.template`,
+`docker-compose` читает `.env` автоматически). `.env` в git не коммитится.
+
+```bash
+cp .env.template .env   # или make env
+```
+
+| Переменная | По умолчанию | Описание |
+|---|---|---|
+| `IMAGE_NAME` | `attribution-dbt` | имя собираемого образа |
+| `IMAGE_TAG` | `latest` | тег образа |
+| `DBT_PROFILES_DIR` | `/usr/app/attribution_service` | где dbt ищет `profiles.yml` |
+| `DBT_TARGET` | `dev` | какой output из `profiles.yml` использовать |
+| `DBT_DUCKDB_PATH` | `/usr/app/state/attribution.duckdb` | путь к файлу состояния DuckDB на volume |
+| `DBT_THREADS` | `4` | число потоков подключения DuckDB |
+
+> В `.env` живёт только конфиг окружения. Параметры конкретного прогона
+> (`date_from`, `date_to`, `window_days`, `half_life_days`) задаются per-run
+> через `--vars` или `make run-dates` — см. раздел «Переменные» ниже.
 
 Полный список команд:
 
