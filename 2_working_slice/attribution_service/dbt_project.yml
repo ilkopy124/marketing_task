@@ -1,0 +1,51 @@
+name: 'attribution'
+version: '1.0.0'
+config-version: 2
+
+profile: 'attribution'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Knobs that the production `run_attribution` tool exposes (design doc §2.2).
+# Override on the CLI, e.g.:
+#   dbt build --vars '{date_from: 2026-05-01, date_to: 2026-05-07, window_days: 30, half_life_days: 7}'
+vars:
+  date_from: null        # conversion (purchase) date >= YYYY-MM-DD ; null = no lower bound
+  date_to: null          # conversion (purchase) date <= YYYY-MM-DD (inclusive) ; null = no upper bound
+  window_days: 30        # attribution lookback window
+  half_life_days: 7.0    # time_decay half-life
+
+models:
+  attribution:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  attribution:
+    touchpoints:
+      +column_types:
+        user_id: varchar
+        timestamp: varchar      # parsed to TIMESTAMP in stg_touchpoints
+        channel: varchar
+        campaign_id: varchar
+        event_type: varchar
+        revenue: double
+    campaign_spend:
+      +column_types:
+        date: varchar           # parsed to DATE in stg_campaign_spend
+        channel: varchar
+        campaign_id: varchar
+        campaign_name: varchar
+        impressions: bigint
+        clicks: bigint
+        spend: double

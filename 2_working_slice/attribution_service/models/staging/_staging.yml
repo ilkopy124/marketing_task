@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_touchpoints
+    description: Типизированные события касания и покупки (impression | click | purchase).
+    columns:
+      - name: ts
+        description: Временная метка события.
+        tests: [not_null]
+      - name: revenue
+        tests: [not_null]
+
+  - name: stg_campaign_spend
+    description: Типизированные ежедневные расходы по каналу/кампании.
+    columns:
+      - name: spend_date
+        tests: [not_null]

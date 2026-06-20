@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: int_purchases
+    description: Одна строка на конверсию с границей предыдущей покупки для повторных покупателей.
+    columns:
+      - name: conv_id
+        tests: [unique, not_null]
+  - name: int_attribution_paths
+    description: Подходящие касания, привязанные к конверсии, которой они предшествуют (путь в окне атрибуции).
+  - name: int_attribution_weights
+    description: >
+      Веса кредита каждого касания для всех пяти моделей. Сумма весов в пределах conv_id равна 1.0.

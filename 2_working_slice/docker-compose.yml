@@ -1,0 +1,24 @@
+# Convenience wrapper around the dbt-duckdb image.
+# Build context is this directory; the dbt project lives in attribution_service/.
+#
+#   docker compose run --rm dbt                                    # default: dbt build (seed+run+test)
+#   docker compose run --rm dbt dbt test                          # just the tests
+#   docker compose run --rm dbt dbt show -s attribution_by_channel --limit 10
+#   docker compose run --rm dbt dbt build --vars '{date_from: 2026-05-01, date_to: 2026-05-07}'
+#
+# attribution_service/target/ is mounted back out so compiled SQL + run artifacts land on the host.
+services:
+  dbt:
+    build: .
+    image: attribution-dbt
+    environment:
+      # Persist the DuckDB file on a named volume so seeds/models survive across
+      # separate `docker compose run` invocations (e.g. build, then show/test).
+      DBT_DUCKDB_PATH: /usr/app/state/attribution.duckdb
+    volumes:
+      - ./attribution_service/target:/usr/app/attribution_service/target
+      - dbt_state:/usr/app/state
+    command: ["dbt", "build"]
+
+volumes:
+  dbt_state:

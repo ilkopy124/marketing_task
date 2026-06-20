@@ -1,0 +1,14 @@
+# dbt build artifacts / local DuckDB file — regenerated inside the container
+attribution_service/target/
+attribution_service/dbt_packages/
+attribution_service/logs/
+attribution_service/attribution.duckdb
+attribution_service/attribution.duckdb.wal
+attribution_service/.user.yml
+
+# not needed in the image
+**/.gitignore
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml

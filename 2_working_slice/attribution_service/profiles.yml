@@ -1,0 +1,13 @@
+# Local profile mirroring the DuckDB slice. Run dbt from this directory with:
+#   dbt build --profiles-dir .
+# In production this same project targets BigQuery over the `fct_touchpoints`
+# gold table — swap the adapter here, the models are written portably.
+attribution:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Local runs use the relative default; the container overrides this to a
+      # mounted volume (DBT_DUCKDB_PATH) so state survives across `docker run`s.
+      path: "{{ env_var('DBT_DUCKDB_PATH', 'attribution.duckdb') }}"
+      threads: 4

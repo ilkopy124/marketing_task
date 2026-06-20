@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: attribution_by_channel
+    description: >
+      Зачтённые конверсии, зачтённая выручка и ROAS по каналу × модель.
+      Широкий формат, одна строка на канал — dbt-эквивалент run_attribution().
+    columns:
+      - name: channel
+        tests: [unique, not_null]
